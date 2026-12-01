@@ -1,53 +1,104 @@
 // src/components/RulesModal.tsx
 'use client';
 
+import { useLanguage } from '../context/LanguageContext';
+import { useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, ExternalLink, X } from 'lucide-react';
+import { Lang, RULES_CONTENT } from '../data/rulesContent';
+
 interface RulesModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function RulesModal({ isOpen, onClose }: RulesModalProps) {
+  const { lang, setLang } = useLanguage();
   if (!isOpen) return null;
+  const t = RULES_CONTENT[lang].modal;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-slate-800 flex justify-between items-center">
-          <h2 className="font-bold text-lg text-indigo-400">📖 Quadrabang — Official Rules</h2>
-          <button
-            onClick={onClose}
-            className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold text-white"
-          >
-            ✕ Close
-          </button>
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        {/* En-tête + bascule rapide FR/EN */}
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+          <h2 className="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4" />
+            <span>{t.title}</span>
+          </h2>
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-md bg-slate-950 border border-slate-700 p-0.5 text-[10px] font-bold">
+              <button
+                type="button"
+                onClick={() => setLang('fr')}
+                className={`px-2 py-0.5 rounded ${lang === 'fr' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-0.5 rounded ${lang === 'en' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.close}
+              className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="p-4 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
-          <section className="space-y-1">
-            <h3 className="font-bold text-sm text-white">1. Roles & Secret Agendas</h3>
-            <p>• <strong className="text-indigo-300">Soubeyran (GM):</strong> Represents the Administration, audits piles, and announces results.</p>
-            <p>• <strong className="text-emerald-300">2A Board (Public):</strong> Assigns teams, awards ⭐ Teacher&apos;s Pet badges, issues Strikes, and secretly steals Work for Saturday&apos;s Morning party.</p>
-            <p>• <strong className="text-sky-300">True Applicants (Secret):</strong> Must validate the party and cleanup. <strong>Obligation:</strong> You MUST play a WORK card if you draw one.</p>
-            <p>• <strong className="text-amber-300">Slackers (Secret):</strong> Want the party to succeed while reaching the secret Chill Counter threshold without getting excluded.</p>
-            <p>• <strong className="text-red-300">Telecom Spies (Secret):</strong> Win if the party is canceled on Friday 23h, drops to 0 at night, or fails Saturday Cleanup.</p>
-          </section>
+        {/* Antisèche condensée en 4 blocs */}
+        <div className="p-4 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="font-bold text-white">{t.cardsTitle}</div>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <span className="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300">WORK +1</span>
+              <span className="px-2 py-0.5 rounded bg-amber-950 border border-amber-700 text-amber-300">CHILL 0</span>
+              <span className="px-2 py-0.5 rounded bg-red-950 border border-red-700 text-red-300">SABOTAGE -1</span>
+            </div>
+            <p className="text-[11px] font-semibold text-red-300">{t.obligation}</p>
+          </div>
 
-          <section className="space-y-1">
-            <h3 className="font-bold text-sm text-white">2. Turn Sequence (6 Steps)</h3>
-            <p><strong>1. Dispatch:</strong> 2As assign players to their Task or to the Eiffel & Bouygues Carpet side-quest.</p>
-            <p><strong>2. Teacher&apos;s Pet ⭐:</strong> Each 2A gives 1 badge to a trusted member (draws 3 cards, plays 2).</p>
-            <p><strong>3. The Grind:</strong> Players draw 2 cards (3 with badge) from the 60-card deck (30 Work, 18 Chill, 12 Sabotage) and play 1 face-down (2 with badge).</p>
-            <p><strong>4. The Morning Cut:</strong> Each 2A secretly chooses <em>Focus Quadra</em> or <em>Steal for Morning</em> (converts 1 Work in their pile into 1 announced Chill!).</p>
-            <p><strong>5. Soubeyran&apos;s Audit:</strong> Net Score = Work − Sabotage. Soubeyran announces the result aloud.</p>
-            <p><strong>6. The Tribunal:</strong> Debate in English! 2As may issue Strikes (max = Chill + Sabotage in pile). 2 Strikes = Exclusion (-3 pts HR penalty if innocent!).</p>
-          </section>
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div className="font-bold text-emerald-300">{t.morningTitle}</div>
+            <p className="text-[11px]">{t.morningText}</p>
+          </div>
 
-          <section className="space-y-1">
-            <h3 className="font-bold text-sm text-white">3. The 3 Phases (9 Turns)</h3>
-            <p>• <strong>Phase 1 — Build-Up (Turns 1–5):</strong> Meet task quotas (+2 pts +1/extra Work) and finish the Carpet side-quest (or suffer -5 pts) to reach the Quadra Target by Friday 23h.</p>
-            <p>• <strong>Phase 2 — Quadra Night (Turns 6–8):</strong> Beat emergency Crises to avoid losing points.</p>
-            <p>• <strong>Phase 3 — Cleanup (Turn 9):</strong> Score enough Net Work to match the number of active players before Saturday 14h (The Morning Verdict).</p>
-          </section>
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div className="font-bold text-amber-300">{t.strikesTitle}</div>
+            <p className="text-[11px]">{t.strikesText}</p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div className="font-bold text-indigo-300">{t.phasesTitle}</div>
+            <ul className="space-y-1 text-[11px]">
+              {t.phasesItems.map((line, i) => (
+                <li key={i}>• {line}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Lien vers la page complète dans un nouvel onglet */}
+        <div className="p-3.5 border-t border-slate-800 bg-slate-950/60">
+          <Link
+            href="/rules"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
+          >
+            <span>{t.fullGuideButton}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     </div>
