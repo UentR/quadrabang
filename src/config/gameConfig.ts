@@ -35,10 +35,10 @@ export const GAME_CONFIG = {
     fixedQuadraStart: null as number | null,
     fixedQuadraTarget: null as number | null,
 
-    chillTargetPerSlacker: 2.5,
+    chillTargetPerSlacker: 2.75,
     fixedChillTarget: null as number | null,
 
-    morningPlayersPerCardRequired: 3,
+    morningPlayersPerCardRequired: 4,
     fixedMorningTarget: null as number | null,
 
     carpetPlayersPerWorkRequired: 2,
@@ -52,7 +52,7 @@ export const GAME_CONFIG = {
     strikesForExclusion: 2,
     innocentExclusionPenalty: 3,
     carpetFailurePenalty: 5,
-    minPlayersToStart: 4,
+    minPlayersToStart: 6,
     botFillCount: 7,
   },
 

@@ -81,7 +81,7 @@ export function getRoleDistribution(playerCount: number): Role[] {
     slackers = 3;
     spies = 3;
   } else {
-    board2A = 3;
+    board2A = 4;
     slackers = 4;
     spies = 3;
   }
